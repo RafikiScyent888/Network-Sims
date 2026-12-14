@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="cwp-easier-reading.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>N10-009: STP Troubleshooting Lab</title>
@@ -47,12 +48,37 @@
 </style>
 <script src="sim-common.js"></script>
 <script>SimHub.bar("STP Switches", "index.html");</script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+:root{--comptia-blue:#0b4a8c}
+.btn-secondary{background:#37474f}
+#ping-modal .modal-header{background:#0b4a8c!important;color:#fff}
+.modal-x{background:none;border:0;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0 4px}
+.modal-x:focus-visible{outline:3px solid #fde047}
+/* a device's name sits on a white label, so a cable drawn behind it doesn't run through the lettering */
+.node > div:not(.switch-box){background:#fff;padding:1px 5px;border-radius:3px;color:#1f2937}
+#canvas{overflow:auto}
+#stage{position:relative;width:100%;height:100%;min-width:820px}
+.modal-content{max-width:calc(100vw - 24px);box-sizing:border-box}
+/* phones: the page scrolls (it was locked to the window); the drawing keeps its height and scrolls sideways */
+@media (max-width:700px){
+  body{height:auto;overflow:visible}
+  #canvas{flex:none;height:520px;margin:12px}
+  #header{flex-wrap:wrap;gap:8px;padding:10px 14px}
+  .cli-body{height:50vh}
+}
+</style>
 </head>
 <body>
 
 <div id="header">
   <div class="logo">Network+ N10-009 Simulation</div>
-  <div id="status-chip" style="background: #ffebee; color: #c62828; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; border: 1px solid #ef9a9a;">PING STATUS: FAILED</div>
+  <div id="status-chip" style="background: #fff1f2; color: #991b1b; padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: bold; border: 1px solid #ef9a9a;">PING STATUS: FAILED</div>
 </div>
 
 <div id="instructions">
@@ -60,6 +86,7 @@
 </div>
 
 <div id="canvas">
+<div id="stage">
   <svg id="media-layer">
     <line class="media-line" x1="12%" y1="20%" x2="50%" y2="28%" />
     <line class="media-line" x1="12%" y1="45%" x2="50%" y2="28%" />
@@ -73,9 +100,9 @@
   <div class="vlan-marker" style="left: 0; background: #01579b;">VLAN 10</div>
   <div class="vlan-marker" style="right: 0; background: #b71c1c;">VLAN 20</div>
 
-  <div class="node" style="top: 20%; left: 12%; opacity: 0.6;"><img src="https://img.icons8.com/fluency/80/monitor.png"></div>
-  <div class="node interactive" style="top: 45%; left: 12%;" onclick="openPing()"><img src="https://img.icons8.com/fluency/80/monitor.png"><div style="font-size:11px; font-weight:bold;">Workstation-1</div></div>
-  <div class="node" style="top: 70%; left: 12%; opacity: 0.6;"><img src="https://img.icons8.com/fluency/80/monitor.png"></div>
+  <div class="node" style="top: 20%; left: 12%;"><img src="images/stp-workstation.svg" alt="Workstation on VLAN 10"></div>
+  <div class="node interactive" style="top: 45%; left: 12%;" onclick="openPing()"><img src="images/stp-workstation.svg" alt=""><div style="font-size:11px; font-weight:bold;">Workstation-1</div></div>
+  <div class="node" style="top: 70%; left: 12%;"><img src="images/stp-workstation.svg" alt="Workstation on VLAN 10"></div>
 
   <div class="node interactive" style="top: 28%; left: 50%;" onclick="openCLI('Switch A')">
     <div class="switch-box">
@@ -91,9 +118,10 @@
     </div>
   </div>
 
-  <div class="node" style="top: 20%; left: 88%; opacity: 0.7;"><img src="https://img.icons8.com/fluency/80/server.png"></div>
-  <div class="node" style="top: 45%; left: 88%; opacity: 0.7;"><img src="https://img.icons8.com/fluency/80/database.png"><div style="font-size:11px; font-weight:bold;">DB-Server-01</div></div>
-  <div class="node" style="top: 70%; left: 88%; opacity: 0.7;"><img src="https://img.icons8.com/fluency/80/server.png"></div>
+  <div class="node" style="top: 20%; left: 88%;"><img src="images/stp-server.svg" alt="Server on VLAN 20"></div>
+  <div class="node" style="top: 45%; left: 88%;"><img src="images/stp-database.svg" alt=""><div style="font-size:11px; font-weight:bold;">DB-Server-01</div></div>
+  <div class="node" style="top: 70%; left: 88%;"><img src="images/stp-server.svg" alt="Server on VLAN 20"></div>
+</div>
 </div>
 
 <div id="submit-bar">
@@ -103,7 +131,7 @@
 
 <div id="cli-modal" class="modal">
   <div class="modal-content">
-    <div class="modal-header"><span id="modal-title">Device Console</span><span style="cursor:pointer;" onclick="closeModals()">&times;</span></div>
+    <div class="modal-header"><span id="modal-title">Device Console</span><button type="button" class="modal-x" onclick="closeModals()" aria-label="Close the console">&times;</button></div>
     <div class="cli-body" id="cli-output"></div>
     <div class="cli-input-line"><span id="cli-prompt" style="color:#00ff00;">Switch#</span><input type="text" class="cli-input" id="cli-input" autocomplete="off" spellcheck="false"></div>
   </div>
@@ -175,18 +203,19 @@
   function resetSimulation() {
     state = { 'Switch A': { stp: [], history: "" }, 'Switch B': { stp: [], history: "" } };
     document.getElementById('status-chip').textContent = 'PING STATUS: FAILED';
-    document.getElementById('status-chip').style.cssText = "background: #ffebee; color: #c62828; border: 1px solid #ef9a9a;";
+    document.getElementById('status-chip').style.cssText = "background: #fff1f2; color: #991b1b; border: 1px solid #ef9a9a;";
     alert("Simulation reset. All switch configurations have been cleared.");
   }
 
   function gradeLab() {
     if (isSolved()) { 
         document.getElementById('status-chip').textContent = 'STATUS: CONNECTED'; 
-        document.getElementById('status-chip').style.cssText = "background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7;"; 
+        document.getElementById('status-chip').style.cssText = "background: #e8f5e9; color: #14532d; border: 1px solid #a5d6a7;"; 
         alert("SUCCESS: Mitigation complete. Switch A and Switch B are correctly forwarding VLAN 10 and 20 traffic."); 
     }
     else alert("FAILED: Ping is still failing. Ensure both VLAN 10 and 20 are initialized on BOTH Switch A and Switch B.");
   }
 </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

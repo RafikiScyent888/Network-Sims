@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../cwp-easier-reading.js"></script>
   <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Network Routing Simulation</title>
   <style>
     body { margin: 0; font-family: Arial, sans-serif; background-color: #f0f0f0; }
@@ -85,6 +87,32 @@
   </style>
 <script src="../sim-common.js"></script>
 <script>SimHub.bar("Network Routing Simulation", "../index.html");</script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+header{background-color:#0b4a8c}
+.dialog-header{background-color:#0b4a8c}
+.close-btn{background-color:#0b4a8c}
+.tab.active{border-bottom-color:#0b4a8c}
+.sidebar button{background-color:#a3161a}
+.sidebar #checkScoreBtn{background-color:#14532d}
+#saveRouteBtn{background-color:#14532d}
+.clickable{background:transparent;border:0;padding:0;margin:0}
+.clickable:focus-visible{outline:3px solid #6b21a8;outline-offset:2px}
+dialog{max-height:calc(100vh - 110px);overflow:auto}
+/* the diagram written out, under the picture */
+.as-text{margin:12px 0 0;border:1px solid #64748b;border-radius:6px;background:#fff;padding:8px 12px;color:#111827}
+.as-text summary{cursor:pointer;font-weight:700;color:#0b3a82}
+/* phones: the router window full width below the Back bar, scrolling inside */
+@media (max-width:768px){
+  dialog{top:calc(var(--simhub-h, 0px) + 12px)!important;left:2.5%!important;width:95%;max-height:calc(100vh - var(--simhub-h, 0px) - 24px)}
+  header{font-size:20px;padding:14px}
+}
+</style>
 </head>
 <body>
 <header>Network Routing Simulation</header>
@@ -102,11 +130,12 @@
   <div class="main">
     <div class="container">
       <div class="image-wrapper">
-        <img src="network_layout.png" alt="Network Layout">
-        <div id="routerA" class="clickable" onclick="showDialog('A')"></div>
-        <div id="routerB" class="clickable" onclick="showDialog('B')"></div>
-        <div id="routerC" class="clickable" onclick="showDialog('C')"></div>
+        <img src="network_layout.png" alt="Network diagram of Site A and Site B. Site A: Workstation F and Workstation G (10.0.6.0/24) on Switch A-1, cabled to Router A Gi2; DHCP Server 2, RADIUS 2 and File Server 2 (10.0.5.0/24) on Switch A-2, cabled to Router A Gi1. Router A Gi3 is cabled to Router C Gi2, and Router C Gi1 to Router B Gi1. Site B: Router B Gi2 to Switch B-1, with WAP 1, Sales Team PC 1, Workstation A and Workstation B (10.0.1.0/24); Router B Gi3 to DHCP Server 1, File Server 1 and RADIUS 1 (10.0.0.0/24). Choose Router A, B or C on the picture to open it.">
+        <button type="button" id="routerA" class="clickable" onclick="showDialog('A')" aria-label="Router A"></button>
+        <button type="button" id="routerB" class="clickable" onclick="showDialog('B')" aria-label="Router B"></button>
+        <button type="button" id="routerC" class="clickable" onclick="showDialog('C')" aria-label="Router C"></button>
       </div>
+      <details class="as-text"><summary>Read this diagram as text</summary><p>Network diagram of Site A and Site B. Site A: Workstation F and Workstation G (10.0.6.0/24) on Switch A-1, cabled to Router A Gi2; DHCP Server 2, RADIUS 2 and File Server 2 (10.0.5.0/24) on Switch A-2, cabled to Router A Gi1. Router A Gi3 is cabled to Router C Gi2, and Router C Gi1 to Router B Gi1. Site B: Router B Gi2 to Switch B-1, with WAP 1, Sales Team PC 1, Workstation A and Workstation B (10.0.1.0/24); Router B Gi3 to DHCP Server 1, File Server 1 and RADIUS 1 (10.0.0.0/24).</p></details>
       <dialog id="dialog">
         <div class="dialog-header" id="dialogTitle" onmousedown="dragStart(event)">Router Info</div>
         <div class="tab-bar">
@@ -138,7 +167,7 @@
           </form>
         </div>
         <button id="resetRouterBtn" onclick="resetCurrentRouter()">Reset Router</button>
-        <button class="close-btn" onclick="document.getElementById('dialog').close()">Close</button>
+        <button class="close-btn" onclick="saveFormState(); document.getElementById('dialog').close()">Close</button>
       </dialog>
     </div>
   </div>
@@ -164,6 +193,7 @@ const correctAnswers = {
 };
 
 function checkAnswers() {
+  if (document.getElementById('dialog').open) saveFormState();
   let total = 3, correct = 0;
   let feedback = [];
   for (let r of ['A', 'B', 'C']) {
@@ -324,13 +354,16 @@ function saveStaticRoute() {
 
 function resetCurrentRouter() {
   if (!activeRouter) return;
-  staticRoutes[activeRouter] = [];
-  routerForms[activeRouter] = { destination: '', mask: '', interface: '', problemFound: 'no' };
-  alert(`Router ${activeRouter} has been reset.`);
-  showDialog(activeRouter);
+  const r = activeRouter;
+  staticRoutes[r] = [];
+  routerForms[r] = { destination: '', mask: '', interface: '', problemFound: 'no' };
+  alert(`Router ${r} has been reset.`);
+  activeRouter = null;
+  showDialog(r);
 }
 
 function resetSimulation() {
+  activeRouter = null;
   Object.keys(staticRoutes).forEach(r => staticRoutes[r] = []);
   Object.keys(routerForms).forEach(r => {
     routerForms[r] = { destination: '', mask: '', interface: '', problemFound: 'no' };
@@ -338,6 +371,8 @@ function resetSimulation() {
   document.getElementById('scoreResult').innerHTML = '';
   alert("Simulation has been reset.");
 }
+
+document.getElementById('dialog').addEventListener('close', saveFormState);
 
 function dragStart(e) {
   const dialog = document.getElementById('dialog');
@@ -359,5 +394,6 @@ function dragEnd() {
   document.removeEventListener('mouseup', dragEnd);
 }
 </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

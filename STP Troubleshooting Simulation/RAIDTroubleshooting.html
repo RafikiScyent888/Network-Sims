@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../cwp-easier-reading.js"></script>
 <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>RAID Troubleshooting Challenge</title>
 
 <style>
@@ -132,6 +134,35 @@ button {
 </style>
 <script src="../sim-common.js"></script>
 <script>SimHub.bar("RAID Troubleshooting", "../index.html");</script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+button{background-color:#0b4a8c}
+.drive{background:linear-gradient(to bottom,#eef0f2,#c9ccd0);color:#111827}
+.failed-drive{border-color:#a3161a!important}
+.bay{background:#1e3a52;border-color:#fbbf24}
+.bay.empty::after{color:#fff;font-size:12px;font-weight:700}
+.replaced{background-color:#14532d!important;border-color:#86efac!important}
+/* the cross that takes a drive out: deep red on white with a red ring */
+.drive .remove-btn{position:absolute;top:2px;right:6px;margin:0;padding:0 5px;background:#fff;color:#a3161a;border:2px solid #a3161a;border-radius:4px;font-size:14px;line-height:1.3;cursor:pointer}
+.drive .remove-btn:focus-visible{outline:3px solid #6b21a8;outline-offset:1px}
+#dialog{max-width:calc(100vw - 24px);box-sizing:border-box}
+/* phones: the spares, then the server with its bays in two columns (the 600px server ran 360px off the screen) */
+@media (max-width:700px){
+  body{padding:12px}
+  #layout-container{flex-direction:column;align-items:center;gap:20px}
+  #spare-wrapper{width:100%;max-width:420px}
+  #spare-wrapper .drive{width:140px}
+  #server-container{width:100%;max-width:420px;height:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px;box-sizing:border-box}
+  .bay{position:static!important;width:auto;min-height:60px;height:auto}
+  /* a drive fills its bay, so the cross in its corner stays clear of its name */
+  .bay .drive{width:100%;box-sizing:border-box}
+}
+</style>
 </head>
 
 <body>
@@ -174,12 +205,13 @@ function init() {
   failedDrives = [];
 
   const bayCount = 6;
+  const mustFail = 1 + Math.floor(Math.random() * bayCount);
 
   for (let i = 1; i <= bayCount; i++) {
     const cap = sizes[Math.floor(Math.random() * sizes.length)];
     const spd = speeds[Math.floor(Math.random() * speeds.length)];
     const type = types[Math.floor(Math.random() * types.length)];
-    const isFailed = Math.random() < 0.35;
+    const isFailed = i === mustFail || Math.random() < 0.35;
 
     const bay = document.createElement("div");
     bay.className = "bay";
@@ -225,9 +257,13 @@ function init() {
       if (!bay.classList.contains("empty")) return;
       const id = e.dataTransfer.getData("text");
       const spare = document.getElementById(id);
+      if (!spare || bay.contains(spare)) return;
+      const from = spare.parentElement;
       bay.appendChild(spare);
       bay.classList.remove("empty");
       bay.classList.add("replaced");
+      if (from && from.classList.contains("bay")) { from.classList.remove("replaced"); from.classList.add("empty"); }
+      addTakeOut(spare);
     };
 
     document.getElementById("server-container").appendChild(bay);
@@ -271,6 +307,21 @@ function generateSpares() {
     const spare = createSpare(sp.cap, sp.spd, sp.type, sp.id);
     wrapper.appendChild(spare);
   });
+}
+
+function addTakeOut(spare) {
+  if (spare.querySelector(".take-out")) return;
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "remove-btn take-out"; b.textContent = "\u2716";
+  b.setAttribute("aria-label", "Take this spare out"); b.title = "Take this spare out";
+  b.onclick = e => {
+    e.stopPropagation();
+    const bay = spare.parentElement;
+    document.getElementById("spare-wrapper").appendChild(spare);
+    b.remove();
+    if (bay && bay.classList.contains("bay")) { bay.classList.remove("replaced"); bay.classList.add("empty"); }
+  };
+  spare.appendChild(b);
 }
 
 function createSpare(cap, spd, type, idSuffix) {
@@ -317,7 +368,8 @@ function submitChallenge() {
 
   failedDrives.forEach(fd => {
     const bay = document.getElementById(fd.bayId);
-    if (!bay.firstChild ||
+    if (!bay.firstChild || !bay.firstChild.dataset ||
+        bay.firstChild.dataset.failed === "true" ||
         bay.firstChild.dataset.capacity != fd.cap ||
         bay.firstChild.dataset.speed != fd.spd ||
         bay.firstChild.dataset.type != fd.type) {
@@ -334,5 +386,6 @@ function submitChallenge() {
 window.onload = init;
 </script>
 
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

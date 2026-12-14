@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../cwp-easier-reading.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Network Troubleshooting Simulation</title>
@@ -138,6 +139,32 @@
   </style>
 <script src="../sim-common.js"></script>
 <script>SimHub.bar("Network Troubleshooting Simulation", "../index.html");</script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+header{background-color:#0b4a8c}
+/* the devices on the picture are buttons (a keyboard could not reach them) */
+.device{background:transparent;border:0;padding:0;margin:0}
+.device:focus-visible{outline:3px solid #6b21a8;outline-offset:2px}
+/* Reset All and Submit sit below the activity, in the page (pinned to the bottom of the window, they covered the footer and the picture) */
+.button-bar{position:static;transform:none;margin:10px auto;box-shadow:none;background:none;justify-content:center}
+.dialog,#resultsDialog{max-width:calc(100vw - 24px);max-height:calc(100vh - var(--simhub-h, 0px) - 24px);overflow:auto;box-sizing:border-box}
+.as-text{margin:0 0 10px;border:1px solid #64748b;border-radius:6px;background:#fff;padding:6px 10px;color:#111827;cursor:auto}
+.as-text summary{cursor:pointer;font-weight:700;color:#0b3a82}
+.as-text p{margin:6px 0}
+/* phones: the instructions, then the network, the page scrolling */
+@media (max-width:760px){
+  html,body{height:auto}
+  #container{flex-direction:column;overflow:visible}
+  #sidebar{width:auto}
+  #sidebar.hidden{display:none}
+  #toggleSidebar{position:static;margin:8px}
+}
+</style>
 </head>
 <body>
 <header>Network Troubleshooting Simulation</header>
@@ -153,17 +180,17 @@
   <div id="main">
     <button id="toggleSidebar" onclick="toggleSidebar()">Toggle Instructions</button>
     <div class="image-wrapper">
-      <img id="network-img" src="Device_Layout.png" alt="Network Layout">
+      <img id="network-img" src="Device_Layout.png" alt="Network layout: Server 1, PC1, PC4 and PC5 are cabled to Switch 1; PC2, PC3 and PC6 are cabled to the second switch (labelled Switch); the two switches are cabled to each other. Choose a device on the picture to open its cable test.">
       <!-- Device hotspots -->
-      <div class="device" style="top: 34%; left: 33.5%;" onclick="openDialog('switch1')"></div>
-      <div class="device" style="top: 34%; left: 76%;" onclick="openDialog('switch2')"></div>
-      <div class="device" style="top: 34%; left: 3.5%;" onclick="openDialog('server')"></div>
-      <div class="device" style="top: 5%; left: 28.5%;" onclick="openDialog('pc1')"></div>
-      <div class="device" style="top: 5%; left: 62%;" onclick="openDialog('pc2')"></div>
-      <div class="device" style="top: 5%; left: 90%;" onclick="openDialog('pc3')"></div>
-      <div class="device" style="top: 65%; left: 22%;" onclick="openDialog('pc4')"></div>
-      <div class="device" style="top: 65%; left: 48.5%;" onclick="openDialog('pc5')"></div>
-      <div class="device" style="top: 65%; left: 76%;" onclick="openDialog('pc6')"></div>
+      <button type="button" class="device" style="top: 34%; left: 33.5%;" onclick="openDialog('switch1')" aria-label="Switch 1"></button>
+      <button type="button" class="device" style="top: 34%; left: 76%;" onclick="openDialog('switch2')" aria-label="Switch 2"></button>
+      <button type="button" class="device" style="top: 34%; left: 3.5%;" onclick="openDialog('server')" aria-label="Server"></button>
+      <button type="button" class="device" style="top: 5%; left: 28.5%;" onclick="openDialog('pc1')" aria-label="PC1"></button>
+      <button type="button" class="device" style="top: 5%; left: 62%;" onclick="openDialog('pc2')" aria-label="PC2"></button>
+      <button type="button" class="device" style="top: 5%; left: 90%;" onclick="openDialog('pc3')" aria-label="PC3"></button>
+      <button type="button" class="device" style="top: 65%; left: 22%;" onclick="openDialog('pc4')" aria-label="PC4"></button>
+      <button type="button" class="device" style="top: 65%; left: 48.5%;" onclick="openDialog('pc5')" aria-label="PC5"></button>
+      <button type="button" class="device" style="top: 65%; left: 76%;" onclick="openDialog('pc6')" aria-label="PC6"></button>
 
       <!-- Dialogs -->
       <!-- Example -->
@@ -177,15 +204,15 @@
       <!-- Dialog template for all 9 devices -->
       <script>
         const devices = [
-          { id: 'switch1', label: 'Switch 1', img: 'Switch1.png' },
-          { id: 'switch2', label: 'Switch 2', img: 'Switch2.png' },
-          { id: 'server', label: 'Server', img: 'Server.png' },
-          { id: 'pc1', label: 'PC1', img: 'PC1.png' },
-          { id: 'pc2', label: 'PC2', img: 'PC2.png' },
-          { id: 'pc3', label: 'PC3', img: 'PC3.png' },
-          { id: 'pc4', label: 'PC4', img: 'PC4.png' },
-          { id: 'pc5', label: 'PC5', img: 'PC5.png' },
-          { id: 'pc6', label: 'PC6', img: 'PC6.png' }
+          { id: 'switch1', label: 'Switch 1', img: 'Switch1.png', wire: 'Length 16M. Port GigabitEthernet0/5. VLAN 10. Speed 1000 FDX. Connected to Switch 2. Wire map: pins 1 and 2 cross to 3 and 6, pins 3 and 6 cross to 1 and 2, pins 4 and 5 cross to 7 and 8, and pins 7 and 8 cross to 4 and 5.' },
+          { id: 'switch2', label: 'Switch 2', img: 'Switch2.png', wire: 'Length 16M. Port GigabitEthernet0/5. VLAN 10. Speed 1000 FDX. Connected to Switch 1. Wire map: pins 1 and 2 cross to 3 and 6, pins 3 and 6 cross to 1 and 2, pins 4 and 5 cross to 7 and 8, and pins 7 and 8 cross to 4 and 5.' },
+          { id: 'server', label: 'Server', img: 'Server.png', wire: 'Length 22M. Port GigabitEthernet0/1. VLAN 10. Speed 1000 FDX. Wire map: all eight pins run straight through, 1 to 1 through 8 to 8.' },
+          { id: 'pc1', label: 'PC1', img: 'PC1.png', wire: 'Length 42M. Port GigabitEthernet0/2. VLAN 10. Speed 1000 FDX. Wire map: all eight pins run straight through, 1 to 1 through 8 to 8.' },
+          { id: 'pc2', label: 'PC2', img: 'PC2.png', wire: 'Length 12M. Port GigabitEthernet0/1. VLAN 10. Speed 1000 FDX. Wire map: pins 1, 2, 3, 4, 5, 7 and 8 run straight through; the line from pin 6 stops part way down and does not reach the far end.' },
+          { id: 'pc3', label: 'PC3', img: 'PC3.png', wire: 'Length 20M. Port GigabitEthernet0/2. VLAN 10. Speed 1000 FDX. Wire map: all eight pins run straight through, 1 to 1 through 8 to 8.' },
+          { id: 'pc4', label: 'PC4', img: 'PC4.png', wire: 'Length 18M. Port GigabitEthernet0/3. VLAN 11. Speed 1000 FDX. Wire map: all eight pins run straight through, 1 to 1 through 8 to 8.' },
+          { id: 'pc5', label: 'PC5', img: 'PC5.png', wire: 'Length 33M. Port GigabitEthernet0/4. VLAN 10. Speed 1000 FDX. Wire map: the order is reversed end to end: 1 lands on 8, 2 on 7, 3 on 6, 6 on 3, 4 on 5, 5 on 4, 7 on 2 and 8 on 1.' },
+          { id: 'pc6', label: 'PC6', img: 'PC6.png', wire: 'Length 90M. Port GigabitEthernet0/3. VLAN 10. Speed 1000 FDX. Wire map: all eight pins run straight through, 1 to 1 through 8 to 8.' }
         ];
         const problems = [
           "No Problem", "Cable short detected", "Open cable detected",
@@ -217,7 +244,7 @@
             div.className = 'dialog';
             div.id = `dialog-${d.id}`;
             div.innerHTML = `<strong>${d.label}</strong><br>
-              <img src="${d.img}"><div class="dropdown-container">
+              <img src="${d.img}" alt="Cable test for ${d.label}; written out below, under Read this as text."><details class="as-text"><summary>Read this as text</summary><p>${d.wire}</p></details><div class="dropdown-container">
               <select class="problem">
                 <option disabled selected>--Select a problem--</option>
               </select>
@@ -344,5 +371,6 @@ function submitAnswers() {
   <button onclick="resetAll()">Reset All</button>
   <button onclick="submitAnswers()">Submit</button>
 </div>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

@@ -10,12 +10,12 @@
     </script>
     <script src="../sim-common.js"></script>
     <script>if (window.SimHub) SimHub.init('wifi-coverage-planner', 'Wi-Fi Coverage Planner', '../index.html');</script>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tailwind, compiled once from this page with Tailwind 3.4.19's default settings (tools/tailwind); nothing loads from a CDN -->
+    <link rel="stylesheet" href="../vendor/wifi-planner-tailwind.css">
     <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../vendor/fontawesome-6.4.0/css/all.min.css">
+    <!-- Inter, 300 to 700 (SIL Open Font License), shipped with the site -->
+    <link rel="stylesheet" href="../vendor/inter/inter.css">
     <style>
         body {
             font-family: 'Inter', sans-serif;
@@ -74,7 +74,7 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
 
     <!-- Header -->
-    <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-4 sticky z-30 shadow-lg" style="top: var(--simhub-h, 0px)">
+    <header class="bg-slate-900 border-b border-slate-800 px-4 sm:px-6 py-4 sticky z-30 shadow-lg" style="top: var(--simhub-h, 0px)" data-simhub-moved="1">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
                 <div class="p-2.5 bg-blue-600/20 border border-blue-500/40 rounded-xl text-blue-300 text-xl" aria-hidden="true">

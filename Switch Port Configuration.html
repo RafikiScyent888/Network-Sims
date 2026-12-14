@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="cwp-easier-reading.js"></script>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Switch Port Configuration</title>
@@ -188,17 +189,49 @@ line.animated-cable {
 </style>
 <script src="sim-common.js"></script>
 <script>SimHub.bar("Switch Port Configuration", "index.html");</script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+#sw-scroll{overflow-x:auto;padding:34px 0 10px}
+#container{position:relative;width:max-content;margin:0 auto 30px;grid-template-columns:repeat(2,620px);gap:80px 40px;padding:0 8px 40px}
+.switch{width:620px}
+.switch-label{left:50%;transform:translateX(-50%);white-space:nowrap;z-index:2;background:#fff;padding:0 6px}
+#cableLines{overflow:visible}
+/* ports above the cables, so a cable never runs through a number */
+.port{z-index:2;background:#d1d5db;border-color:#6b7280;color:#111827}
+/* a port you can click: white number on deep green; shut down, white on dark slate with a dashed edge (white on silver was 1.9:1) */
+.port.clickable{background-color:#14532d;color:#fff;border-color:#14532d}
+.port.clickable.disabled{background:#334155;color:#fff;border:1.5px dashed #cbd5e1}
+.port.disabled:not(.clickable){background:#d1d5db}
+/* set wrong after Submit: dark red on pale red, ringed, and listed in words under the buttons */
+.port.incorrect{background:#fee2e2!important;color:#7f1d1d!important;border:2px solid #a3161a!important;outline:2px solid #a3161a;outline-offset:1px}
+.device-link{font-size:11px;background:#fff;border-color:#6b7280}
+.device-link.PC{color:#0b3a82}
+.device-link.Server{color:#7c2d12}
+.device-link.Printer{color:#14532d}
+.device-link.AP{color:#6b21a8}
+.device-link.IP_Phone,.device-link.Laptop{color:#831843}
+.vlan-chip button{background:#a3161a}
+/* a setting that can't be changed while the port is shut down: dark lettering on silver with a dashed edge, never faded */
+#config-content :disabled{opacity:1;color:#111827;background:#cbd5e1;border:2px dashed #475569}
+#config-content{max-height:calc(100vh - var(--simhub-h, 0px) - 80px);overflow:auto;box-sizing:border-box}
+@media (max-width:700px){body{margin:12px}#config-content{margin:calc(var(--simhub-h, 0px) + 12px) auto 12px}}
+</style>
 </head>
 <body>
 
 <h1>Switch Port Configuration</h1>
 <div id="instructions">
-  You have been assigned to verify switch port configurations. View the configurations of the ports and make adjustments if needed. Be sure to disable unused ports and set ports for redundancy where needed. Not all ports will be clickable. Only the ports with WHITE numbers are clickable. If you need to reset the simulation click the reset button. Once you have finished click submit. All incorrecly configured ports will be highlighted in red.
+  You have been assigned to verify switch port configurations. View the configurations of the ports and make adjustments if needed. Be sure to disable unused ports and set ports for redundancy where needed. Not all ports will be clickable. Only the ports with WHITE numbers are clickable. If you need to reset the simulation click the reset button. Once you have finished click submit. All incorrectly configured ports will be ringed in red and listed under the buttons.
 </div>
 
-<svg id="cableLines" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1;"></svg>
-
+<div id="sw-scroll">
 <div id="container">
+<svg id="cableLines" aria-hidden="true" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1;"></svg>
   <div class="switch" id="switch1">
     <div class="switch-label">Switch 1</div>
   </div>
@@ -211,6 +244,7 @@ line.animated-cable {
   <div class="switch" id="switch4">
     <div class="switch-label">Switch 4</div>
   </div>
+</div>
 </div>
 
 <div id="vlan-key">
@@ -651,6 +685,7 @@ saveConfigBtn.addEventListener("click", e => {
   document.getElementById("submit-btn").addEventListener("click", () => {
     let total = 0;
     let correct = 0;
+    const wrong = [];
 
     // Clear previous incorrect highlights
     document.querySelectorAll(".port.incorrect").forEach(p => p.classList.remove("incorrect"));
@@ -695,6 +730,7 @@ if (correctCfg.enabled === false) {
           correct++;
         } else {
           // Mark port as incorrect visually
+          wrong.push(`Switch ${sw.replace("switch", "")} port ${port}`);
           const container = document.getElementById(sw);
           if(container) {
             const portDiv = container.querySelector(`.port[data-port='${port}']`);
@@ -706,7 +742,7 @@ if (correctCfg.enabled === false) {
       }
     }
 
-    document.getElementById("score-display").textContent = `Score: ${correct} / ${total}`;
+    document.getElementById("score-display").textContent = `Score: ${correct} / ${total}` + (wrong.length ? `. Ports to check (ringed in red): ${wrong.join(", ")}.` : ". Every port is set correctly.");
   });
 
   // Initial setup
@@ -775,5 +811,6 @@ window.addEventListener("resize", () => {
 })();
 </script>
 
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

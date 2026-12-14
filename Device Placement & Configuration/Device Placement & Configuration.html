@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../cwp-easier-reading.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Device Placement/Configuration Simulation</title>
@@ -279,6 +280,53 @@
   </style>
 <script src="../sim-common.js"></script>
 <script>SimHub.bar("Device Placement & Configuration", "../index.html");</script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+/* a placed device's name sits on its own green box, which grows to fit the name (a long name ran out of the spot onto the picture, 3.1:1) */
+.placed{height:auto;min-height:100%;padding:2px 16px;box-sizing:border-box;font-size:12px;font-weight:700;line-height:1.2;color:#0b1f3a;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.config-btn{background:#fff;border:1.5px solid #0b1f3a;display:flex;align-items:center;justify-content:center;padding:0}
+.config-btn:focus-visible,.remove-btn:focus-visible{outline:3px solid #6b21a8;outline-offset:1px}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+button.action{background-color:#0b4a8c}
+button.action:hover{background-color:#083a6e}
+#wapDialog,#extenderDialog,#firewallDialog,#resultsDialog{border-color:#0b4a8c!important}
+#wapDialog h3,#extenderDialog h3,#firewallDialog h3{background-color:#0b4a8c!important}
+#resultsDialog button{background-color:#0b4a8c!important}
+.btn-save{background-color:#14532d}
+.btn-close{background-color:#4b5563}
+.btn-reset{background-color:#d1d5db;color:#111827}
+.remove-btn{background-color:#a3161a}
+#closeDialog{color:#374151}
+/* a box that can't be changed here (the WAP's name, gateway, SSID and passphrase): dark lettering on silver with a dashed edge, never faded */
+.dialog-section input:disabled,.dialog-section select:disabled{opacity:1;color:#111827;-webkit-text-fill-color:#111827;background:#e5e7eb;border:1px dashed #4b5563}
+/* the page is a column (header, activity, footer) filling the window, so the footer has room below the activity */
+body{display:flex;flex-direction:column}
+header{flex:none}
+#container{flex:1 1 auto;height:auto;min-height:0}
+/* the windows fit a small screen below the Back bar and scroll inside */
+#wapDialog,#extenderDialog,#firewallDialog,#resultsDialog,#configDialog{max-width:calc(100vw - 24px);max-height:calc(100vh - var(--simhub-h, 0px) - 24px);overflow:auto;box-sizing:border-box;top:calc(50% + var(--simhub-h, 0px) / 2)!important}
+#firewallDialog table{display:block;overflow-x:auto}
+/* phones and small tablets: the scenario, then the building, then the devices and buttons, the page scrolling (it was locked to the window:
+   the device list and Submit were cut off) */
+@media (max-width:900px){
+  html,body{height:auto;overflow:visible}
+  body{display:block}
+  #container{flex-direction:column;height:auto}
+  #sidebar{width:auto}
+  #main{flex-direction:column;overflow:visible;height:auto;padding-bottom:12px}
+  #buildingArea{width:100%;height:auto}
+  #deviceList{width:100%;height:auto;border-left:0;border-top:1px solid #ccc;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  #deviceList h3{flex-basis:100%}
+  #buttons{position:static;transform:none;justify-content:center;margin:12px 0}
+}
+</style>
 </head>
 <body>
   <header>Device Placement/Configuration Simulation</header>
@@ -300,7 +348,7 @@
     <div id="main">
       <div id="buildingArea">
         <div id="imageWrapper">
-          <img id="buildingImage" src="Building%20Layout.png" alt="Building Layout">
+          <img id="buildingImage" src="Building%20Layout.png" alt="Two office buildings side by side under the Internet. Building A holds four desktop PCs; Building B holds laptops, phones and a tablet. Five grey boxes are the empty device spots: one on top of Building A, one on top of Building B, one just below the Internet, one in the middle between the buildings and one lower down between them. Arrows run from the Internet to the box below it, from there down to the middle box, from the middle box up to the box on Building A, and from Building A across to Building B.">
           <div class="dropzone dz1" data-answer="Switch"></div>
           <div class="dropzone dz2" data-answer="WAP"></div>
           <div class="dropzone dz3" data-answer="Firewall"></div>
@@ -580,7 +628,7 @@
       extSecOptions.forEach(r => r.checked = false);
       randomExtSec.checked = true;
 
-      extenderDialog.querySelector('input[type="text"]').value = "S3cretkey!";
+      document.getElementById('extender-passphrase').value = "N@En71$90*Ha";
     }
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -631,6 +679,7 @@
           const removeBtn = document.createElement('button');
           removeBtn.className = 'remove-btn';
           removeBtn.innerText = 'X';
+          removeBtn.setAttribute('aria-label', 'Remove ' + draggedDevice.textContent); removeBtn.title = 'Remove ' + draggedDevice.textContent;
 
           const restoredDevice = draggedDevice.cloneNode(true);
           restoredDevice.addEventListener('dragstart', () => {
@@ -647,7 +696,8 @@
           if (["Firewall", "WAP", "Wireless range extender"].includes(deviceName)) {
             const configBtn = document.createElement('button');
             configBtn.className = 'config-btn';
-            configBtn.innerText = '🔍';
+            configBtn.innerHTML = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#0b1f3a" stroke-width="2"/><path d="M10 10l4.5 4.5" stroke="#0b1f3a" stroke-width="2.2" stroke-linecap="round"/></svg>';
+            configBtn.setAttribute('aria-label', deviceName + ' settings'); configBtn.title = deviceName + ' settings';
             configBtn.onclick = () => {
               if (deviceName === "WAP") {
                 document.getElementById('wapDialog').style.display = 'block';
@@ -664,6 +714,7 @@
             placed.appendChild(configBtn);
           }
 
+          const before = zone.querySelector('.remove-btn'); if (before) before.click();
           zone.innerHTML = '';
           zone.appendChild(placed);
           draggedDevice.remove();
@@ -775,7 +826,7 @@
       const extMode = extDialog.querySelectorAll('select')[0].value;
       const extChannel = extDialog.querySelectorAll('select')[1].value;
       const extSecurity = Array.from(document.getElementsByName('sec-ext')).find(r => r.checked)?.nextSibling.nodeValue.trim();
-      const extPass = extDialog.querySelector('input[type="text"]').value;
+      const extPass = document.getElementById('extender-passphrase').value;
 
       if (extMode === "AC") score++; else detailedFeedback += `<p><strong>Extender Mode:</strong> Should be AC.</p>`;
       if (extChannel === "36") score++; else detailedFeedback += `<p><strong>Extender Channel:</strong> Should match the WAP (36).</p>`;
@@ -842,5 +893,6 @@
     ">Close</button>
   </div>
 
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

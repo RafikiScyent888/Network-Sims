@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="../../cwp-easier-reading.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>STP Troubleshooting Simulation</title>
@@ -110,6 +111,28 @@
     </style>
 <script src="../../sim-common.js"></script>
 <script>SimHub.bar("STP Troubleshooting Simulation", "../../index.html");</script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+.controls-group label{color:#cbd5e1!important}
+.btn-hint{background:#334155}
+.btn-hint:hover{filter:none;background:#1e293b}
+/* phones and small tablets: the console, then the topology, ticket and answer, the page scrolling (it was locked to the window and the
+   console was cut off) */
+@media (max-width:900px){
+  body{height:auto;overflow:visible}
+  .main-container{grid-template-columns:1fr;overflow:visible;padding:12px}
+  .left-col,.right-col{height:auto;overflow:visible}
+  .cli-window{min-height:420px}
+  #cli-output{font-size:16px;padding:14px;max-height:50vh}
+  #cli-input,#prompt{font-size:18px!important}
+  header{font-size:19px}
+}
+</style>
 </head>
 <body>
 
@@ -140,7 +163,7 @@ High CPU utilization reported.</div>
 
     <div class="right-col">
         <div class="topology-container">
-            <img src="topology.png" alt="Static Topology Diagram">
+            <img src="topology.png" alt="Topology: SW1 (Core) port G0/1 cabled to SW2 (Access) port G0/2; SW2 port G0/1 cabled to PC1 port Fa0.">
         </div>
 
         <div class="ticket-box">
@@ -185,7 +208,7 @@ High CPU utilization reported.</div>
     input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             const val = input.value.trim().toLowerCase();
-            output.innerHTML += `\n${currentHost}# ${input.value}`;
+            output.append('\n' + currentHost + '# ' + input.value);
             processCLI(val);
             input.value = '';
             
@@ -249,5 +272,6 @@ High CPU utilization reported.</div>
         }
     }
 </script>
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

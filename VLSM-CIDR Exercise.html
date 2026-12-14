@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="cwp-easier-reading.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CompTIA Network+ Dynamic VLSM Subnetting Lab</title>
@@ -203,6 +204,35 @@
     </style>
 <script src="sim-common.js"></script>
 <script>SimHub.bar("VLSM-CIDR Exercise", "index.html");</script>
+<style id="cwp-footer-style">
+/* the Cyber Warrior Program footer: its own navy band (white lettering 15:1) so it reads the same on light and dark pages */
+#cwp-footer{box-sizing:border-box;display:block;width:100%;flex:0 0 auto;grid-column:1/-1;align-self:stretch;margin:24px 0 0;padding:14px 16px;background:#0b1f3a;border-top:3px solid #5b4bb7;color:#f1f5f9;font:14px/1.55 Arial,"Segoe UI",sans-serif;text-align:center;letter-spacing:normal;word-spacing:normal;position:relative;z-index:1}
+#cwp-footer p{margin:0 auto;max-width:760px;padding:0;color:#f1f5f9;font:inherit;text-align:center}
+</style>
+<style id="aaa-contrast">
+/* AAA contrast and layout (14 December 2026): every text run 7:1 on painted pixels (4.5:1 for large text), same hues, deeper. */
+.scenario-counter{background-color:#1e4e8c}
+h2{color:#1e4e8c}
+.scenario-box{border-left-color:#1e4e8c}
+.btn-primary{background-color:#1e4e8c}
+.btn-primary:hover{background-color:#163d6e}
+.btn-success{background-color:#14532d}
+.btn-success:hover{background-color:#0f3d21}
+.modal-header{color:#9a3412}
+.modal-content{border-top-color:#9a3412;max-height:calc(100vh - var(--simhub-h, 0px) - 24px);overflow:auto;box-sizing:border-box}
+/* right and wrong told by the edge's shape as well as its colour: solid green, or a thick dashed red */
+.correct{border:2px solid #14532d!important}
+.incorrect{border:3px dashed #a3161a!important}
+/* phones: each table keeps its columns and scrolls sideways in its own area */
+.table-scroll{overflow-x:auto;margin:15px 0 25px}
+.table-scroll table{margin:0;min-width:560px}
+@media (max-width:700px){
+  body{padding:10px}
+  .container{padding:16px}
+  .header-area{flex-wrap:wrap;gap:8px}
+  input[type="text"]{width:170px}
+}
+</style>
 </head>
 <body>
 
@@ -223,7 +253,7 @@
     <h2>1. Subnetting Schedule</h2>
     <p><em>Instructions: Determine the correct subnet order (largest to smallest), enter each Network Address, and choose the perfect CIDR mask.</em></p>
     
-    <table id="subnetTable">
+    <div class="table-scroll"><table id="subnetTable">
         <thead>
             <tr>
                 <th>Subnet Segment</th>
@@ -234,12 +264,12 @@
         </thead>
         <tbody id="subnetTableBody">
             </tbody>
-    </table>
+    </table></div>
 
     <h2>2. Remaining Address Space Consolidation</h2>
     <p>Calculate the next available boundary blocks and optimize all remaining free address ranges into summarized block definitions (Order of entry does not matter).</p>
     
-    <table>
+    <div class="table-scroll"><table>
         <thead>
             <tr>
                 <th>Description</th>
@@ -249,14 +279,14 @@
         </thead>
         <tbody id="consolidationTableBody">
             </tbody>
-    </table>
+    </table></div>
 
     <div id="resultMessage" class="result"></div>
 
     <div class="btn-group">
         <button class="btn btn-primary" id="submitBtn" onclick="checkAnswers()">Submit & Check Answers</button>
         <button class="btn btn-secondary" id="nextBtn" onclick="nextScenario()" style="display: none;">Advance to Next Scenario &rsaquo;</button>
-        <button class="btn btn-success" id="doneBtn" onclick="startConfetti庆祝()" style="display: none;">🎉 Complete Lab & Celebrate!</button>
+        <button class="btn btn-success" id="doneBtn" onclick="startConfetti()" style="display: none;">🎉 Complete Lab & Celebrate!</button>
     </div>
 </div>
 
@@ -542,7 +572,16 @@
         canvas.height = window.innerHeight;
     }
 
-    function startConfetti庆祝() {
+    function stopConfetti() {
+        if (animationId) cancelAnimationFrame(animationId);
+        animationId = null; confetti = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        canvas.style.display = "none";
+    }
+
+    function startConfetti() {
+        if (animationId || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+        setTimeout(stopConfetti, 5000);
         canvas.style.display = "block";
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
@@ -602,5 +641,6 @@
     };
 </script>
 
+<footer id="cwp-footer"><p>Cyber Warrior Program &mdash; built by an instructor, for students, to make certification study more interactive. For educational purposes only. Not affiliated with, endorsed by, or sponsored by CompTIA&reg;. All trademarks belong to their respective owners.</p></footer>
 </body>
 </html>

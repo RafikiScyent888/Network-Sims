@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="Database server">
+  <path d="M14 18v44c0 6 12 11 26 11s26-5 26-11V18z" fill="#5b21b6"/>
+  <ellipse cx="40" cy="18" rx="26" ry="10" fill="#7c3aed"/>
+  <ellipse cx="40" cy="18" rx="19" ry="6" fill="#a78bfa"/>
+  <path d="M14 33c0 6 12 11 26 11s26-5 26-11" fill="none" stroke="#c4b5fd" stroke-width="3"/>
+  <path d="M14 48c0 6 12 11 26 11s26-5 26-11" fill="none" stroke="#c4b5fd" stroke-width="3"/>
+</svg>
